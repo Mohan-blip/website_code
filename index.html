@@ -1,0 +1,2351 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CodeLab Ultra AI | The Next-Gen Coding Platform</title>
+
+    <!-- Meta Tags for SEO -->
+    <meta name="description"
+        content="CodeLab Ultra is a professional AI-powered coding playground with live preview, project management, and smart suggestions.">
+
+    <!-- Google Fonts -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Fira+Code:wght@400;500&display=swap"
+        rel="stylesheet">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Prism.js for Syntax Highlighting -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet" />
+
+    <!-- Prettier for Code Formatting -->
+    <script src="https://unpkg.com/prettier@2.8.8/standalone.js"></script>
+    <script src="https://unpkg.com/prettier@2.8.8/parser-html.js"></script>
+    <script src="https://unpkg.com/prettier@2.8.8/parser-postcss.js"></script>
+    <script src="https://unpkg.com/prettier@2.8.8/parser-babel.js"></script>
+
+    <!-- External Libraries (JSZip) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+
+    <style>
+        :root {
+            /* Core Palette - Default (Midnight) */
+            --bg-deep: #05070a;
+            --bg-main: #0a0f18;
+            --bg-glass: rgba(15, 23, 42, 0.7);
+            --bg-card: rgba(30, 41, 59, 0.5);
+
+            --primary: #6366f1;
+            --primary-glow: rgba(99, 102, 241, 0.5);
+            --secondary: #ec4899;
+            --secondary-glow: rgba(236, 72, 153, 0.4);
+            --accent: #10b981;
+            --accent-glow: rgba(16, 185, 129, 0.4);
+
+            --text-main: #f8fafc;
+            --text-dim: #94a3b8;
+            --text-muted: #64748b;
+
+            --border: rgba(255, 255, 255, 0.08);
+            --border-neon: rgba(99, 102, 241, 0.3);
+
+            --font-main: 'Outfit', system-ui, -apple-system, sans-serif;
+            --font-mono: 'Fira Code', monospace;
+
+            --glass-blur: blur(12px);
+            --transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+            --radius-sm: 8px;
+            --radius-md: 14px;
+            --radius-lg: 20px;
+        }
+
+        /* --- Theme Overrides --- */
+        [data-theme="cloud"] {
+            --bg-deep: #f1f5f9;
+            --bg-main: #ffffff;
+            --bg-glass: rgba(255, 255, 255, 0.8);
+            --bg-card: rgba(226, 232, 240, 0.6);
+            --primary: #2563eb;
+            --secondary: #db2777;
+            --text-main: #1e293b;
+            --text-dim: #475569;
+            --text-muted: #94a3b8;
+            --border: rgba(0, 0, 0, 0.1);
+        }
+
+        [data-theme="cyber"] {
+            --bg-deep: #000000;
+            --bg-main: #0a0a0c;
+            --bg-glass: rgba(10, 10, 12, 0.8);
+            --bg-card: rgba(255, 0, 255, 0.05);
+            --primary: #ff00ff;
+            --primary-glow: rgba(255, 0, 255, 0.5);
+            --secondary: #00ffff;
+            --accent: #ffff00;
+            --border-neon: rgba(255, 0, 255, 0.3);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            outline: none;
+        }
+
+        body {
+            background-color: var(--bg-deep);
+            color: var(--text-main);
+            font-family: var(--font-main);
+            height: 100vh;
+            overflow: hidden;
+            user-select: none;
+            /* Security measure */
+        }
+
+        /* --- Animations --- */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(-100%);
+            }
+
+            to {
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes glow {
+
+            0%,
+            100% {
+                box-shadow: 0 0 10px var(--primary-glow);
+            }
+
+            50% {
+                box-shadow: 0 0 20px var(--primary-glow);
+            }
+        }
+
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+                opacity: 1;
+            }
+
+            50% {
+                transform: scale(1.1);
+                opacity: 0.8;
+            }
+
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        @keyframes shine {
+            from {
+                left: -100%;
+            }
+
+            to {
+                left: 100%;
+            }
+        }
+
+        /* --- Splash Screen --- */
+        #splash {
+            position: fixed;
+            inset: 0;
+            background: var(--bg-deep);
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.8s ease;
+        }
+
+        .splash-logo {
+            font-size: 60px;
+            color: var(--primary);
+            filter: drop-shadow(0 0 20px var(--primary-glow));
+            margin-bottom: 20px;
+            animation: pulse 2s infinite ease-in-out;
+        }
+
+        .loader-bar {
+            width: 200px;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .loader-progress {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            transition: width 0.3s ease;
+        }
+
+        /* --- Layout --- */
+        .app-shell {
+            display: grid;
+            grid-template-columns: 70px 1fr;
+            grid-template-rows: 60px 1fr;
+            height: 100vh;
+            width: 100vw;
+        }
+
+        /* --- Top Navigation / Header --- */
+        .header {
+            grid-column: 1 / -1;
+            background: var(--bg-glass);
+            backdrop-filter: var(--glass-blur);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 24px;
+            z-index: 100;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 20px;
+            font-weight: 700;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            cursor: pointer;
+        }
+
+        .brand i {
+            -webkit-text-fill-color: initial;
+            color: var(--primary);
+            filter: drop-shadow(0 0 8px var(--primary-glow));
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        @media (max-width: 768px) {
+            .btn span {
+                display: none !important;
+            }
+
+            .btn {
+                padding: 8px 12px !important;
+            }
+
+            .header {
+                padding: 0 12px;
+            }
+
+            .brand span {
+                display: none;
+            }
+
+            .project-meta {
+                display: none;
+            }
+        }
+
+        /* --- Project Stats --- */
+        .project-meta {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            padding: 4px 16px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 30px;
+            border: 1px solid var(--border);
+        }
+
+        .meta-item {
+            font-size: 13px;
+            color: var(--text-dim);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .meta-item b {
+            color: var(--text-main);
+            font-weight: 500;
+        }
+
+        /* --- Buttons --- */
+        .btn {
+            padding: 8px 18px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border);
+            background: var(--bg-card);
+            color: var(--text-main);
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn:hover {
+            border-color: var(--primary);
+            background: rgba(99, 102, 241, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), #4f46e5);
+            border: none;
+            box-shadow: 0 4px 15px var(--primary-glow);
+        }
+
+        .btn-primary:hover {
+            box-shadow: 0 8px 25px var(--primary-glow);
+            transform: translateY(-2px) scale(1.02);
+        }
+
+        .btn-icon {
+            width: 40px;
+            height: 40px;
+            padding: 0;
+            justify-content: center;
+            border-radius: 50%;
+        }
+
+        .badge {
+            padding: 2px 8px;
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .badge-private {
+            background: #475569;
+            color: #f8fafc;
+        }
+
+        .badge-public {
+            background: var(--accent);
+            color: #fff;
+            box-shadow: 0 0 10px var(--accent-glow);
+        }
+
+        /* --- Sidebar Navigation --- */
+        .sidebar {
+            background: var(--bg-glass);
+            backdrop-filter: var(--glass-blur);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 24px 0;
+            gap: 20px;
+            z-index: 90;
+        }
+
+        .side-link {
+            width: 44px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-muted);
+            font-size: 20px;
+            border-radius: var(--radius-md);
+            transition: var(--transition);
+            cursor: pointer;
+            position: relative;
+        }
+
+        .side-link:hover {
+            color: var(--primary);
+            background: rgba(99, 102, 241, 0.1);
+        }
+
+        .side-link.active {
+            color: var(--text-main);
+            background: var(--primary);
+            box-shadow: 0 0 20px var(--primary-glow);
+        }
+
+        .side-link.active::after {
+            content: '';
+            position: absolute;
+            left: -12px;
+            width: 4px;
+            height: 20px;
+            background: var(--primary);
+            border-radius: 0 4px 4px 0;
+            box-shadow: 0 0 10px var(--primary-glow);
+        }
+
+        .sidebar-bottom {
+            margin-top: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        /* --- Main Workspace --- */
+        .workspace {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* --- Pane Explorer --- */
+        .explorer-pane {
+            background: rgba(5, 7, 10, 0.4);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            transition: var(--transition);
+            width: 280px;
+        }
+
+        .explorer-pane.collapsed {
+            width: 0 !important;
+            overflow: hidden;
+            border-right: none;
+        }
+
+        .pane-section {
+            display: none;
+            flex: 1;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .pane-section.active {
+            display: flex;
+        }
+
+        .pane-header {
+            padding: 20px;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .search-box {
+            padding: 0 20px 15px;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 10px 15px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            color: var(--text-main);
+            font-size: 13px;
+        }
+
+        .project-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 0 12px;
+        }
+
+        .project-card {
+            padding: 14px;
+            border-radius: var(--radius-md);
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: var(--transition);
+            border: 1px solid transparent;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .project-card:hover {
+            background: rgba(255, 255, 255, 0.03);
+            border-color: var(--border);
+        }
+
+        .project-card.active {
+            background: rgba(99, 102, 241, 0.08);
+            border-color: var(--border-neon);
+        }
+
+        .project-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .project-info i {
+            color: #facc15;
+            font-size: 18px;
+        }
+
+        .project-name {
+            font-weight: 500;
+            font-size: 14px;
+            flex: 1;
+        }
+
+        .project-time {
+            font-size: 11px;
+            color: var(--text-muted);
+            padding-left: 30px;
+        }
+
+        .project-actions {
+            opacity: 0;
+            display: flex;
+            gap: 8px;
+            transition: var(--transition);
+        }
+
+        .project-card:hover .project-actions {
+            opacity: 1;
+        }
+
+        .action-icon {
+            font-size: 12px;
+            color: var(--text-muted);
+            cursor: pointer;
+        }
+
+        .action-icon:hover {
+            color: var(--text-main);
+        }
+
+        .action-icon.delete:hover {
+            color: var(--secondary);
+        }
+
+        /* --- Editor Section --- */
+        .editor-section {
+            display: flex;
+            flex-direction: column;
+            background: var(--bg-main);
+            position: relative;
+        }
+
+        .editor-tabs {
+            height: 45px;
+            background: rgba(0, 0, 0, 0.2);
+            display: flex;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .tab {
+            padding: 0 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            color: var(--text-dim);
+            cursor: pointer;
+            border-right: 1px solid var(--border);
+            transition: var(--transition);
+            position: relative;
+        }
+
+        .tab:hover {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .tab.active {
+            color: var(--text-main);
+            background: var(--bg-main);
+        }
+
+        .tab.active::top {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: var(--primary);
+            box-shadow: 0 0 8px var(--primary-glow);
+        }
+
+        .tab i.fa-html5 {
+            color: #e34c26;
+        }
+
+        .tab i.fa-css3-alt {
+            color: #264de4;
+        }
+
+        .tab i.fa-js {
+            color: #f7df1e;
+        }
+
+        .editor-workspace {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .bottom-panel {
+            height: 180px;
+            background: rgba(0, 0, 0, 0.4);
+            border-top: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            transition: var(--transition);
+        }
+
+        .bottom-panel.collapsed {
+            height: 35px;
+        }
+
+        .panel-tabs {
+            height: 35px;
+            background: rgba(0, 0, 0, 0.2);
+            display: flex;
+            align-items: center;
+            padding: 0 20px;
+            gap: 20px;
+            cursor: pointer;
+        }
+
+        .panel-tab {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            padding: 4px 0;
+            border-bottom: 2px solid transparent;
+        }
+
+        .panel-tab.active {
+            color: var(--text-main);
+            border-color: var(--primary);
+        }
+
+        .panel-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px 20px;
+            font-family: var(--font-mono);
+            font-size: 13px;
+        }
+
+        .error-item {
+            color: var(--secondary);
+            display: flex;
+            gap: 10px;
+            margin-bottom: 6px;
+        }
+
+        .log-item {
+            color: var(--text-dim);
+            border-left: 2px solid var(--primary);
+            padding-left: 10px;
+            margin-bottom: 6px;
+        }
+
+        .editor-grid {
+            flex: 1;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            overflow: hidden;
+        }
+
+        /* --- Editor Container --- */
+        .editor-container {
+            display: flex;
+            flex-direction: column;
+            border-right: 1px solid var(--border);
+            position: relative;
+        }
+
+        .code-area {
+            flex: 1;
+            position: relative;
+            overflow: hidden;
+            font-family: var(--font-mono);
+        }
+
+        #code-input,
+        #code-highlight {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            padding: 20px;
+            font-size: 15px;
+            line-height: 1.6;
+            tab-size: 4;
+            white-space: pre;
+            overflow: auto;
+        }
+
+        #code-input {
+            z-index: 2;
+            background: transparent;
+            color: transparent;
+            caret-color: var(--primary);
+            resize: none;
+            border: none;
+        }
+
+        #code-highlight {
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        pre[class*="language-"] {
+            margin: 0 !important;
+            background: transparent !important;
+        }
+
+        /* --- Custom Syntax Coloring --- */
+        .token.comment {
+            color: #64748b;
+            font-style: italic;
+        }
+
+        .token.string {
+            color: #10b981;
+        }
+
+        .token.number {
+            color: #f59e0b;
+        }
+
+        .token.keyword {
+            color: var(--secondary);
+            font-weight: 700;
+        }
+
+        .token.function {
+            color: var(--primary);
+        }
+
+        .token.tag {
+            color: #f43f5e;
+        }
+
+        .token.attr-name {
+            color: #38bdf8;
+        }
+
+        .token.attr-value {
+            color: #fbbf24;
+        }
+
+        .token.punctuation {
+            color: var(--text-dim);
+        }
+
+        /* --- Preview Container --- */
+        .preview-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: #fff;
+            position: relative;
+        }
+
+        .preview-header {
+            height: 40px;
+            background: #f1f5f9;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 16px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .browser-url {
+            background: #fff;
+            padding: 4px 12px;
+            border-radius: 6px;
+            font-size: 11px;
+            color: #64748b;
+            border: 1px solid #e2e8f0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex: 0.8;
+        }
+
+        #preview-iframe {
+            flex: 1;
+            border: none;
+        }
+
+        /* --- Mobile Bottom Nav --- */
+        .mobile-nav {
+            display: none;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 65px;
+            background: var(--bg-glass);
+            backdrop-filter: var(--glass-blur);
+            border-top: 1px solid var(--border);
+            z-index: 2000;
+            align-items: center;
+            justify-content: space-around;
+            padding: 0 10px;
+        }
+
+        .mobile-nav .side-link {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            color: var(--text-muted);
+            text-decoration: none;
+            transition: var(--transition);
+        }
+
+        .mobile-nav .side-link i {
+            font-size: 18px;
+        }
+
+        .mobile-nav .side-link.active {
+            color: var(--primary);
+        }
+
+        /* --- AI Assistant Toggle & Chat --- */
+        .ai-fab {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: white;
+            cursor: pointer;
+            box-shadow: 0 8px 32px var(--primary-glow);
+            z-index: 300;
+            transition: var(--transition);
+        }
+
+        .ai-fab:hover {
+            transform: scale(1.1) rotate(15deg);
+        }
+
+        .ai-chat-panel {
+            position: fixed;
+            bottom: 100px;
+            right: 30px;
+            width: 380px;
+            height: 500px;
+            background: var(--bg-glass);
+            backdrop-filter: var(--glass-blur);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            display: flex;
+            flex-direction: column;
+            z-index: 300;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+            transform: translateY(20px);
+            opacity: 0;
+            pointer-events: none;
+            transition: var(--transition);
+        }
+
+        .ai-chat-panel.active {
+            transform: translateY(0);
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .chat-header {
+            padding: 20px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .msg {
+            max-width: 85%;
+            padding: 12px 16px;
+            border-radius: var(--radius-md);
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .msg-ai {
+            background: rgba(255, 255, 255, 0.05);
+            align-self: flex-start;
+            border-bottom-left-radius: 0;
+            position: relative;
+        }
+
+        .msg-user {
+            background: var(--primary);
+            color: white;
+            align-self: flex-end;
+            border-bottom-right-radius: 0;
+        }
+
+        .ai-code-suggestion {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 8px;
+            padding: 8px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+            font-family: var(--font-mono);
+            font-size: 12px;
+        }
+
+        .apply-btn {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 4px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 11px;
+        }
+
+        .chat-input-area {
+            padding: 20px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            gap: 12px;
+        }
+
+        .chat-input {
+            flex: 1;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 30px;
+            padding: 10px 20px;
+            color: var(--text-main);
+            font-size: 14px;
+        }
+
+        /* --- Modals (SaaS UI) --- */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(5px);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: var(--transition);
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .modal-card {
+            background: var(--bg-glass);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            width: 450px;
+            padding: 30px;
+            box-shadow: 0 40px 100px rgba(0, 0, 0, 0.6);
+            transform: scale(0.9);
+            transition: var(--transition);
+        }
+
+        .modal-overlay.active .modal-card {
+            transform: scale(1);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 13px;
+            color: var(--text-dim);
+        }
+
+        .input-dark {
+            width: 100%;
+            padding: 12px 18px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            color: var(--text-main);
+            transition: var(--transition);
+        }
+
+        .input-dark:focus {
+            border-color: var(--primary);
+        }
+
+        /* --- Toast Notification --- */
+        .toast {
+            position: fixed;
+            top: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-100px);
+            background: var(--bg-glass);
+            backdrop-filter: var(--glass-blur);
+            border: 1px solid var(--border);
+            padding: 12px 24px;
+            border-radius: 30px;
+            color: var(--text-main);
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            z-index: 10000;
+            transition: var(--transition);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        .toast.active {
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .toast i {
+            color: var(--accent);
+        }
+
+        /* --- Responsiveness --- */
+        @media (max-width: 1024px) {
+            .workspace {
+                grid-template-columns: 1fr;
+            }
+
+            .explorer-pane {
+                position: fixed;
+                left: 0;
+                top: 60px;
+                bottom: 65px;
+                z-index: 1500;
+                transform: translateX(-100%);
+                width: 280px !important;
+                background: var(--bg-main);
+            }
+
+            .explorer-pane.active {
+                transform: translateX(0);
+            }
+
+            .editor-grid {
+                grid-template-columns: 1fr;
+                grid-template-rows: 1fr;
+            }
+
+            .preview-container {
+                display: none;
+            }
+
+            .preview-container.mobile-active {
+                display: flex;
+                position: fixed;
+                inset: 60px 0 65px 0;
+                z-index: 1000;
+            }
+
+            .sidebar {
+                display: none;
+            }
+
+            .mobile-nav {
+                display: flex;
+            }
+
+            .app-shell {
+                grid-template-columns: 1fr;
+            }
+
+            .ai-fab {
+                bottom: 85px;
+                right: 20px;
+                width: 50px;
+                height: 50px;
+            }
+
+            .ai-chat-panel {
+                bottom: 145px;
+                right: 10px;
+                left: 10px;
+                width: auto;
+                max-width: none;
+                height: 60vh;
+            }
+        }
+
+        /* --- Dashboard Mode --- */
+        #dashboard-overlay {
+            position: fixed;
+            inset: 60px 0 0 0;
+            background: var(--bg-deep);
+            z-index: 500;
+            padding: 40px;
+            display: none;
+            overflow-y: auto;
+            animation: fadeIn 0.5s ease;
+        }
+
+        #dashboard-overlay.active {
+            display: block;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 24px;
+            margin-bottom: 40px;
+        }
+
+        .stat-card {
+            background: var(--bg-glass);
+            border: 1px solid var(--border);
+            padding: 24px;
+            border-radius: var(--radius-lg);
+        }
+
+        .stat-card h3 {
+            font-size: 14px;
+            color: var(--text-muted);
+            margin-bottom: 10px;
+        }
+
+        .stat-card p {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .stat-card .trend {
+            font-size: 12px;
+            color: var(--accent);
+            margin-top: 8px;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--primary);
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="splash">
+        <i class="fas fa-atom splash-logo"></i>
+        <div class="loader-bar">
+            <div class="loader-progress" id="load-bar"></div>
+        </div>
+        <p style="margin-top: 15px; font-size: 14px; letter-spacing: 2px; color: var(--text-muted);">INITIALIZING CORE
+            OS...</p>
+    </div>
+
+    <div class="app-shell">
+        <!-- Header -->
+        <header class="header">
+            <div class="brand" id="go-dashboard">
+                <i class="fas fa-atom fa-spin-slow"></i>
+                <span>CodeLab Ultra</span>
+            </div>
+
+
+            <div class="header-actions">
+                <button class="btn" id="share-link-btn"><i class="fas fa-share-nodes"></i> <span>Share</span></button>
+                <button class="btn" id="import-btn"><i class="fas fa-file-import"></i> <span>Import</span></button>
+                <button class="btn" id="export-btn"><i class="fas fa-file-export"></i> <span>Export</span></button>
+                <button class="btn btn-primary" id="run-btn"><i class="fas fa-play"></i> <span>Run</span></button>
+                <div class="btn btn-icon" id="user-profile"><i class="fas fa-user-astronaut"></i></div>
+            </div>
+        </header>
+
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="side-link active" data-pane="explorer" title="Explorer"><i class="fas fa-folder-tree"></i></div>
+            <div class="side-link" data-pane="search" title="Search"><i class="fas fa-search"></i></div>
+            <div class="side-link" data-pane="version" title="Version Control"><i class="fas fa-code-branch"></i></div>
+            <div class="side-link" data-pane="extensions" title="Extensions"><i class="fas fa-puzzle-piece"></i></div>
+
+            <div class="sidebar-bottom">
+                <div class="side-link" id="settings-btn" title="Settings"><i class="fas fa-cog"></i></div>
+            </div>
+        </aside>
+
+        <!-- Main Workspace -->
+        <main class="workspace">
+            <!-- Explorer Pane (Sidebars) -->
+            <div class="explorer-pane" id="main-explorer">
+
+                <!-- 1. EXPLORER (PROJECTS) -->
+                <div class="pane-section active" id="pane-explorer">
+                    <div class="pane-header">
+                        <span>Explorer: Projects</span>
+                        <button class="action-icon" id="new-project-btn"><i class="fas fa-plus"></i></button>
+                    </div>
+                    <div class="search-box">
+                        <input type="text" id="project-search" placeholder="Filter projects...">
+                    </div>
+                    <div class="project-list" id="project-list-container">
+                        <!-- Project Cards Injected Here -->
+                    </div>
+                </div>
+
+                <!-- 2. SEARCH (GLOBAL) -->
+                <div class="pane-section" id="pane-search">
+                    <div class="pane-header"><span>Global Search</span></div>
+                    <div class="search-box">
+                        <input type="text" id="global-search-input" placeholder="Search across all code...">
+                    </div>
+                    <div class="project-list" id="search-results"
+                        style="padding: 20px; font-size: 13px; color: var(--text-dim);">
+                        Enter a term to search across your workspace...
+                    </div>
+                </div>
+
+                <!-- 3. VERSION CONTROL (GIT) -->
+                <div class="pane-section" id="pane-version">
+                    <div class="pane-header"><span>Source Control</span></div>
+                    <div style="padding: 20px;">
+                        <div
+                            style="background:var(--bg-card); padding:15px; border-radius:8px; border:1px solid var(--border); margin-bottom:15px;">
+                            <p style="font-size:12px; margin-bottom:10px;">CHANGES (3)</p>
+                            <div class="meta-item" style="justify-content:space-between; margin-bottom:8px;">
+                                <span>index.html</span>
+                                <i class="fas fa-plus-circle" style="color:var(--accent)"></i>
+                            </div>
+                            <div class="meta-item" style="justify-content:space-between;">
+                                <span>style.css</span>
+                                <i class="fas fa-plus-circle" style="color:var(--accent)"></i>
+                            </div>
+                        </div>
+                        <input type="text" class="input-dark" placeholder="Commit message..."
+                            style="margin-bottom:12px;">
+                        <button class="btn btn-primary" style="width:100%; justify-content:center;"
+                            onclick="showToast('Changes Committed to Main Branch!')">Commit & Push</button>
+                    </div>
+                </div>
+
+                <!-- 4. EXTENSIONS -->
+                <div class="pane-section" id="pane-extensions">
+                    <div class="pane-header"><span>Marketplace</span></div>
+                    <div class="project-list" style="padding:10px;">
+                        <div class="project-card">
+                            <div class="project-info">
+                                <i class="fas fa-magic" style="color:var(--primary)"></i>
+                                <span class="project-name">Tailwind Pro</span>
+                                <button class="apply-btn" onclick="showToast('Extension Installed!')">Install</button>
+                            </div>
+                        </div>
+                        <div class="project-card">
+                            <div class="project-info">
+                                <i class="fas fa-shield" style="color:var(--accent)"></i>
+                                <span class="project-name">Auto-Format</span>
+                                <button class="apply-btn" onclick="showToast('Extension Installed!')">Install</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="padding: 20px; border-top: 1px solid var(--border); margin-top: auto;">
+                    <div
+                        style="background: var(--bg-card); padding: 15px; border-radius: var(--radius-md); border: 1px solid var(--border);">
+                        <p style="font-size: 12px; color: var(--text-dim); margin-bottom: 8px;">Cloud Sync Status</p>
+                        <div style="display: flex; align-items:center; gap: 10px;">
+                            <div
+                                style="width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 8px var(--accent-glow);">
+                            </div>
+                            <span style="font-size: 13px; font-weight: 500;">Connected</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Editor Section -->
+            <section class="editor-section">
+                <div class="editor-workspace">
+                    <div class="editor-tabs">
+                        <div class="tab active" data-lang="html"><i class="fab fa-html5"></i> index.html</div>
+                        <div class="tab" data-lang="css"><i class="fab fa-css3-alt"></i> style.css</div>
+                        <div class="tab" data-lang="js"><i class="fab fa-js"></i> script.js</div>
+                    </div>
+
+                    <div class="editor-grid" id="editor-grid">
+                        <div class="editor-container">
+                            <div class="code-area">
+                                <pre id="code-highlight" class="language-markup"><code id="code-output"></code></pre>
+                                <textarea id="code-input" spellcheck="false" placeholder="Start coding..."></textarea>
+                            </div>
+                        </div>
+
+                        <div class="preview-container" id="preview-panel">
+                            <div class="preview-header">
+                                <div class="browser-url"><i class="fas fa-shield-alt"></i> codelab.ultra/preview</div>
+                                <div class="preview-actions">
+                                    <button class="action-icon" id="refresh-preview" title="Refresh"><i
+                                            class="fas fa-redo"></i></button>
+                                    <button class="action-icon" id="view-laptop" title="Laptop View"><i
+                                            class="fas fa-laptop"></i></button>
+                                    <button class="action-icon" id="view-mobile" title="Mobile View"><i
+                                            class="fas fa-mobile-alt"></i></button>
+                                    <button class="action-icon" id="popout-preview" title="Open in New Tab"><i
+                                            class="fas fa-external-link-alt"></i></button>
+                                </div>
+                            </div>
+                            <iframe id="preview-iframe"></iframe>
+                        </div>
+                    </div>
+
+                    <!-- Bottom Panel -->
+                    <div class="bottom-panel" id="bottom-panel">
+                        <div class="panel-tabs">
+                            <div class="panel-tab active" data-target="console">Console</div>
+                            <div class="panel-tab" data-target="problems">Problems (0)</div>
+                            <div class="panel-tab" data-target="terminal">Terminal</div>
+                            <button id="toggle-panel"
+                                style="margin-left: auto; background:none; border:none; color:var(--text-muted); cursor:pointer;"><i
+                                    class="fas fa-chevron-down"></i></button>
+                        </div>
+                        <div class="panel-content" id="panel-content">
+                            <div class="log-item">System: CodeLab OS v4.2 Secure Boot...</div>
+                            <div class="log-item">Ready for input.</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Dashboard Overlay -->
+        <div id="dashboard-overlay">
+            <h1 style="margin-bottom: 30px;">Developer Dashboard</h1>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h3>Total Projects</h3>
+                    <p id="stat-total">0</p>
+                    <div class="trend"><i class="fas fa-arrow-up"></i> 12% from last week</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Code Lines</h3>
+                    <p>1,248</p>
+                    <div class="trend"><i class="fas fa-arrow-up"></i> 5% growth</div>
+                </div>
+                <div class="stat-card">
+                    <h3>AI Interactions</h3>
+                    <p>42</p>
+                    <div class="trend"><i class="fas fa-bolt"></i> Spark active</div>
+                </div>
+            </div>
+            <h2 style="margin-bottom: 20px;">Recent Activity</h2>
+            <div id="dashboard-recent-list"></div>
+        </div>
+
+        <!-- Mobile Nav -->
+        <nav class="mobile-nav">
+            <div class="side-link active" data-view="editor"><i class="fas fa-code"></i></div>
+            <div class="side-link" data-view="preview"><i class="fas fa-eye"></i></div>
+            <div class="side-link" data-view="projects"><i class="fas fa-folder"></i></div>
+            <div class="side-link" id="mobile-ai-toggle"><i class="fas fa-robot"></i></div>
+        </nav>
+    </div>
+
+    <!-- AI Assistant -->
+    <div class="ai-fab" id="ai-fab">
+        <i class="fas fa-robot"></i>
+    </div>
+
+    <div class="ai-chat-panel" id="ai-chat">
+        <div class="chat-header">
+            <span><i class="fas fa-bolt"></i> AI Assistant</span>
+            <button class="action-icon" id="close-chat"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="chat-messages" id="chat-messages">
+            <div class="msg msg-ai">Hi! I'm your CodeLab AI. I can suggest code blocks for you. Try asking for a "Neon
+                Button"!</div>
+        </div>
+        <div class="chat-input-area">
+            <input type="text" class="chat-input" id="chat-input" placeholder="Ask anything...">
+            <button class="btn btn-primary btn-icon" id="send-chat"><i class="fas fa-paper-plane"></i></button>
+        </div>
+    </div>
+
+    <!-- SaaS Auth Modal -->
+    <div class="modal-overlay" id="auth-modal">
+        <div class="modal-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+                <h2 id="auth-title">Welcome back</h2>
+                <button class="action-icon" onclick="closeModal('auth-modal')" style="font-size:18px;"><i class="fas fa-times"></i></button>
+            </div>
+            <p style="color: var(--text-dim); margin-bottom: 24px;" id="auth-desc">Sign in to sync your projects to the cloud.</p>
+            
+            <div id="auth-form-container">
+                <div class="form-group">
+                    <label>Email Address</label>
+                    <input type="email" class="input-dark" placeholder="name@company.com">
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" class="input-dark" placeholder="••••••••">
+                </div>
+                <button class="btn btn-primary" style="width: 100%; justify-content: center; padding: 14px;"
+                    onclick="handleAuth()">Sign In</button>
+            </div>
+
+            <div style="text-align: center; margin-top: 20px; font-size: 13px; color: var(--text-muted);" id="auth-switch">
+                Don't have an account? <span style="color: var(--primary); cursor: pointer;" onclick="toggleAuthMode('signup')">Sign Up</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div class="modal-overlay" id="settings-modal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h2>Preferences</h2>
+                <button class="action-icon" onclick="closeModal('settings-modal')"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="form-group">
+                <label>Profile Name</label>
+                <input type="text" class="input-dark" id="user-name-input" value="Ultra Developer">
+            </div>
+            <div class="form-group">
+                <label>Choose Theme</label>
+                <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap:10px;">
+                    <button class="btn" onclick="applyTheme('midnight')">Midnight</button>
+                    <button class="btn" onclick="applyTheme('cloud')">Cloud</button>
+                    <button class="btn" onclick="applyTheme('cyber')">Cyber</button>
+                </div>
+            </div>
+            <div class="form-group">
+                <button class="btn btn-primary" style="width:100%; justify-content:center;"
+                    onclick="saveSettings()">Save & Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notifications Toast -->
+    <div class="toast" id="toast">
+        <i class="fas fa-check-circle"></i>
+        <span id="toast-msg">Project saved successfully!</span>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-css.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-javascript.min.js"></script>
+
+    <script>
+        // --- State Management ---
+        let currentProject = {
+            id: 'default',
+            name: 'New Project',
+            html: '<h1>Hello Ultra!</h1>\n<p>Code with AI power.</p>',
+            css: 'body {\n  background: #0f172a;\n  color: white;\n  font-family: sans-serif;\n  display: flex;\n  justify-content: center;\n  align-items: center;\n  height: 100vh;\n}',
+            js: 'console.log("Welcome to CodeLab Ultra!");',
+            updated: Date.now(),
+            isPublic: false
+        };
+
+        let activeLang = 'html';
+        let projects = JSON.parse(localStorage.getItem('ultra_projects')) || [];
+
+        // --- DOM Elements ---
+        const codeInput = document.getElementById('code-input');
+        const codeOutput = document.getElementById('code-output');
+        const codeHighlight = document.getElementById('code-highlight');
+        const previewIframe = document.getElementById('preview-iframe');
+        const projectListContainer = document.getElementById('project-list-container');
+        const aiChat = document.getElementById('ai-chat');
+        const chatInput = document.getElementById('chat-input');
+        const chatMessages = document.getElementById('chat-messages');
+
+        // --- Core Functions ---
+
+        function init() {
+            // Splash Animation
+            const bar = document.getElementById('load-bar');
+            let prog = 0;
+            const timer = setInterval(() => {
+                prog += Math.random() * 20;
+                if (prog >= 100) {
+                    prog = 100;
+                    clearInterval(timer);
+                    setTimeout(() => {
+                        document.getElementById('splash').style.opacity = '0';
+                        setTimeout(() => document.getElementById('splash').style.display = 'none', 800);
+                    }, 500);
+                }
+                bar.style.width = prog + '%';
+            }, 100);
+
+            const lastProjectId = localStorage.getItem('ultra_last_project') || projects[0]?.id || 'default';
+            loadProjectFromList(lastProjectId);
+
+            const lastTheme = localStorage.getItem('ultra_theme') || 'midnight';
+            applyTheme(lastTheme);
+
+            const lastTab = localStorage.getItem('ultra_last_tab') || 'html';
+            document.querySelector(`.tab[data-lang="${lastTab}"]`)?.click();
+
+            renderProjectList();
+            setupEventListeners();
+            updatePreview();
+        }
+
+        function setupEventListeners() {
+            // Editor Input & Shortcuts
+            codeInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' && codeInput.value === '!' && activeLang === 'html') {
+                    e.preventDefault();
+                    const boilerplate = `<!DOCTYPE html>\n<html lang="en">\n<head>\n    <meta charset="UTF-8">\n    <meta name="viewport" content="width=device-width, initial-scale=1.0">\n    <title>Document</title>\n</head>\n<body>\n    \n</body>\n</html>`;
+                    codeInput.value = boilerplate;
+                    currentProject.html = boilerplate;
+                    updateHighlight();
+                    updatePreview();
+                    showToast('Boilerplate Generated!');
+                }
+
+                // Alt + Shift + F (Format)
+                if (e.altKey && e.shiftKey && e.key.toLowerCase() === 'f') {
+                    e.preventDefault();
+                    formatCode();
+                }
+            });
+
+            codeInput.addEventListener('input', () => {
+                currentProject[activeLang] = codeInput.value;
+                updateHighlight();
+                debouncedSave();
+                updatePreview();
+            });
+
+            // Tabs Handling for Explorer Panes
+            document.querySelectorAll('.side-link[data-pane]').forEach(link => {
+                link.addEventListener('click', () => {
+                    const paneId = link.dataset.pane;
+                    if (!paneId) return;
+
+                    const explorer = document.getElementById('main-explorer');
+
+                    // If clicking the same active link, toggle collapse
+                    if (link.classList.contains('active')) {
+                        explorer.classList.toggle('collapsed');
+                        link.classList.remove('active');
+                        return;
+                    }
+
+                    // Activate new pane
+                    document.querySelectorAll('.side-link').forEach(l => l.classList.remove('active'));
+                    link.classList.add('active');
+                    explorer.classList.remove('collapsed');
+
+                    document.querySelectorAll('.pane-section').forEach(s => s.classList.remove('active'));
+                    const target = document.getElementById('pane-' + paneId);
+                    if (target) target.classList.add('active');
+                });
+            });
+
+            // Editor Tab Switching (HTML, CSS, JS) - RESTORED
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.addEventListener('click', () => {
+                    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                    tab.classList.add('active');
+                    activeLang = tab.dataset.lang;
+                    localStorage.setItem('ultra_last_tab', activeLang);
+                    codeInput.value = currentProject[activeLang];
+                    updateHighlight();
+                });
+            });
+
+            // Global Search Simulation
+            document.getElementById('global-search-input').addEventListener('input', (e) => {
+                const term = e.target.value.toLowerCase();
+                const results = document.getElementById('search-results');
+                if (!term) { results.innerHTML = 'Enter a term to search...'; return; }
+
+                const matchedFiles = [];
+                projects.forEach(p => {
+                    if (p.html.toLowerCase().includes(term)) matchedFiles.push({ name: p.name, file: 'index.html' });
+                    if (p.css.toLowerCase().includes(term)) matchedFiles.push({ name: p.name, file: 'style.css' });
+                });
+
+                if (matchedFiles.length > 0) {
+                    results.innerHTML = matchedFiles.map(m => `
+                        <div style="margin-bottom:12px; cursor:pointer;" onclick="loadProjectFromList('${projects.find(p => p.name === m.name).id}')">
+                            <b style="color:var(--primary)">${m.name}</b><br>
+                            <span style="opacity:0.6">${m.file}</span>
+                        </div>
+                    `).join('');
+                } else {
+                    results.innerHTML = 'No matches found.';
+                }
+            });
+
+            // AI Toggle
+            document.getElementById('ai-fab').addEventListener('click', () => aiChat.classList.toggle('active'));
+            document.getElementById('close-chat').addEventListener('click', () => aiChat.classList.remove('active'));
+
+            // Run Button
+            document.getElementById('run-btn').addEventListener('click', () => {
+                updatePreview();
+                showToast('Application Refreshed!');
+                logConsole('Manual run triggered. Rebuilding preview...');
+            });
+
+            // Share Button
+            document.getElementById('share-link-btn').addEventListener('click', () => {
+                const url = window.location.href;
+                navigator.clipboard.writeText(url);
+                showToast('🚀 Shareable Link Copied!');
+            });
+
+            // Bottom Panel Logic
+            document.querySelectorAll('.panel-tab').forEach(tab => {
+                tab.addEventListener('click', () => {
+                    document.querySelectorAll('.panel-tab').forEach(t => t.classList.remove('active'));
+                    tab.classList.add('active');
+                    currentActivePanel = tab.dataset.target;
+                    renderPanelContent(tab.dataset.target);
+                    document.getElementById('bottom-panel').classList.remove('collapsed');
+                });
+            });
+
+            document.getElementById('toggle-panel').addEventListener('click', () => {
+                document.getElementById('bottom-panel').classList.toggle('collapsed');
+            });
+
+            // Dashboard Toggle
+            document.getElementById('go-dashboard').addEventListener('click', toggleDashboard);
+
+            // Settings 
+            document.getElementById('settings-btn').addEventListener('click', () => {
+                document.getElementById('settings-modal').classList.add('active');
+            });
+
+            // Mobile Nav Logic
+            document.querySelectorAll('.mobile-nav .side-link').forEach(link => {
+                link.addEventListener('click', () => {
+                    const view = link.dataset.view;
+                    if (!view) return;
+
+                    document.querySelectorAll('.mobile-nav .side-link').forEach(l => l.classList.remove('active'));
+                    link.classList.add('active');
+
+                    // View Toggles
+                    const preview = document.getElementById('preview-panel');
+                    const explorer = document.getElementById('main-explorer');
+
+                    if (view === 'editor') {
+                        preview.classList.remove('mobile-active');
+                        explorer.classList.add('collapsed');
+                    } else if (view === 'preview') {
+                        preview.classList.add('mobile-active');
+                        explorer.classList.add('collapsed');
+                    } else if (view === 'projects') {
+                        explorer.classList.toggle('collapsed');
+                        explorer.classList.toggle('active');
+                    }
+                });
+            });
+
+            document.getElementById('mobile-ai-toggle').addEventListener('click', () => {
+                aiChat.classList.toggle('active');
+            });
+
+            // View Toggles Logic - Moved Here
+            document.getElementById('view-laptop').addEventListener('click', () => {
+                previewIframe.style.width = '100%';
+                previewIframe.style.maxWidth = 'none';
+                previewIframe.style.margin = '0';
+                showToast('View: Laptop Mode');
+            });
+
+            document.getElementById('view-mobile').addEventListener('click', () => {
+                previewIframe.style.width = '375px';
+                previewIframe.style.maxWidth = '100%';
+                previewIframe.style.margin = '0 auto';
+                showToast('View: Mobile Mode');
+            });
+
+            // Console Bridge Listener
+            window.addEventListener('message', (e) => {
+                if (e.data && e.data.type === 'console-log') {
+                    logConsole(e.data.content, e.data.level || 'log');
+                }
+            });
+
+            // New Project
+            document.getElementById('new-project-btn').addEventListener('click', () => {
+                const name = prompt('Project Name:', 'Cool New App');
+                if (name) createNewProject(name);
+            });
+
+            // Export ZIP
+            document.getElementById('export-btn').addEventListener('click', exportAsZip);
+
+            // Import - Now only accepts .html, .css, .js
+            document.getElementById('import-btn').addEventListener('click', () => {
+                const input = document.createElement('input');
+                input.type = 'file';
+                input.accept = '.html,.css,.js';
+                input.onchange = e => {
+                    const file = e.target.files[0];
+                    if (!file) return;
+                    
+                    const ext = file.name.split('.').pop().toLowerCase();
+                    const reader = new FileReader();
+                    reader.onload = event => {
+                        const content = event.target.result;
+                        
+                        if (ext === 'html') currentProject.html = content;
+                        else if (ext === 'css') currentProject.css = content;
+                        else if (ext === 'js') currentProject.js = content;
+                        
+                        // Switch active tab if needed
+                        const targetTab = ext === 'js' ? 'javascript' : ext;
+                        document.querySelector(`.tab[data-lang="${ext}"]`)?.click();
+                        
+                        codeInput.value = content;
+                        updateHighlight();
+                        updatePreview();
+                        debouncedSave();
+                        showToast(`Successfully Imported ${file.name}!`);
+                    };
+                    reader.readAsText(file);
+                };
+                input.click();
+            });
+
+            // Search Filter
+            document.getElementById('project-search').addEventListener('input', (e) => {
+                renderProjectList(e.target.value);
+            });
+
+            // Profil Mode
+            document.getElementById('user-profile').addEventListener('click', () => {
+                document.getElementById('auth-modal').classList.add('active');
+            });
+
+            // Share functionality (Logo acts as dashboard, brand click copies link)
+            document.querySelector('.brand span').addEventListener('click', (e) => {
+                e.stopPropagation();
+                const url = window.location.href;
+                navigator.clipboard.writeText(url);
+                showToast('🚀 Project Link Copied!');
+            });
+
+            // Sync Scroll
+            codeInput.addEventListener('scroll', () => {
+                codeHighlight.scrollTop = codeInput.scrollTop;
+                codeHighlight.scrollLeft = codeInput.scrollLeft;
+            });
+
+            // AI Chat Send
+            document.getElementById('send-chat').addEventListener('click', sendAiMessage);
+            chatInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') sendAiMessage(); });
+
+            // Protection Logic
+            applyProtection();
+        }
+
+        // --- Editor Engine ---
+
+        function updateHighlight() {
+            const langMap = { html: 'markup', css: 'css', js: 'javascript' };
+            codeHighlight.className = 'language-' + langMap[activeLang];
+            codeOutput.textContent = codeInput.value + (codeInput.value.endsWith('\n') ? ' ' : '');
+            Prism.highlightElement(codeOutput);
+            setTimeout(detectErrors, 100);
+        }
+
+        async function formatCode() {
+            try {
+                let parser = '';
+                let plugin = [];
+
+                if (activeLang === 'html') { parser = 'html'; plugin = [prettierPlugins.html]; }
+                else if (activeLang === 'css') { parser = 'css'; plugin = [prettierPlugins.postcss]; }
+                else if (activeLang === 'js') { parser = 'babel'; plugin = [prettierPlugins.babel]; }
+
+                const formatted = prettier.format(codeInput.value, {
+                    parser: parser,
+                    plugins: plugin,
+                    tabWidth: 4,
+                    useTabs: false,
+                    semi: true,
+                    singleQuote: true
+                });
+
+                codeInput.value = formatted;
+                currentProject[activeLang] = formatted;
+                updateHighlight();
+                updatePreview();
+                showToast('🚀 Code Beautified!');
+            } catch (err) {
+                console.error('Format Error:', err.message);
+                showToast('⚠️ Syntax error in code');
+            }
+        }
+
+        function detectErrors() {
+            const problems = [];
+            const code = codeInput.value;
+
+            if (activeLang === 'js') {
+                if (code.includes('const') && !code.includes('=')) problems.push('Missing assignment in declaration');
+                if (code.match(/\bfunction\b[^\(]*\(/) && !code.includes('{')) problems.push('Unexpected end of function');
+            } else if (activeLang === 'html') {
+                if (code.includes('<div') && !code.includes('</div')) problems.push('Unclosed <div> tag detected');
+            }
+
+            const probTab = document.querySelector('[data-target="problems"]');
+            probTab.textContent = `Problems (${problems.length})`;
+
+            if (problems.length > 0) {
+                renderProblems(problems);
+            }
+        }
+
+        function renderProblems(probs) {
+            const content = document.getElementById('panel-content');
+            if (document.querySelector('.panel-tab.active').dataset.target !== 'problems') return;
+            content.innerHTML = probs.map(p => `<div class="error-item"><i class="fas fa-exclamation-triangle"></i> ${p}</div>`).join('');
+        }
+
+        function logConsole(msg, level = 'log') {
+            const logEntry = {
+                time: new Date().toLocaleTimeString(),
+                msg: msg,
+                level: level
+            };
+            consoleLogs.push(logEntry);
+
+            if (currentActivePanel === 'console') {
+                renderSingleLog(logEntry);
+            }
+        }
+
+        function renderSingleLog(log) {
+            const content = document.getElementById('panel-content');
+            const div = document.createElement('div');
+            div.className = 'log-item';
+            if (log.level === 'error') div.style.color = 'var(--secondary)';
+            if (log.level === 'warn') div.style.color = '#facc15';
+
+            div.textContent = `[${log.time}] ${log.msg}`;
+            content.appendChild(div);
+            content.scrollTop = content.scrollHeight;
+        }
+
+        let currentActivePanel = 'console';
+        let consoleLogs = [];
+        let terminalHistory = [];
+
+        function renderPanelContent(target) {
+            const content = document.getElementById('panel-content');
+            content.innerHTML = '';
+
+            if (target === 'console') {
+                if (consoleLogs.length === 0) {
+                    content.innerHTML = '<div class="log-item" style="color:var(--text-muted)">-- Console is Empty --</div>';
+                } else {
+                    consoleLogs.forEach(log => renderSingleLog(log));
+                }
+            } else if (target === 'problems') {
+                detectErrors();
+            } else if (target === 'terminal') {
+                content.innerHTML = `
+                    <div class="log-item">CodeLab OS Terminal v1.0.0</div>
+                    <div class="log-item">Type 'help' for commands.</div>
+                    <div style="display:flex; gap:10px; margin-top:10px;">
+                        <span style="color:var(--primary)">$</span>
+                        <input type="text" id="terminal-input" style="flex:1; background:transparent; border:none; color:white; font-family:var(--font-mono); outline:none;">
+                    </div>
+                `;
+                setTimeout(() => {
+                    const input = document.getElementById('terminal-input');
+                    if (input) {
+                        input.focus();
+                        input.addEventListener('keypress', (e) => {
+                            if (e.key === 'Enter') handleTerminalCommand(input.value);
+                        });
+                    }
+                }, 10);
+            }
+        }
+
+        function handleTerminalCommand(cmd) {
+            const content = document.getElementById('panel-content');
+            const trimmed = cmd.trim().toLowerCase();
+
+            const echo = document.createElement('div');
+            echo.className = 'log-item';
+            echo.innerHTML = `<span style="color:var(--primary)">$</span> ${cmd}`;
+            content.insertBefore(echo, content.lastElementChild.previousElementSibling);
+
+            let response = '';
+            if (trimmed === 'help') response = 'Available: help, clear, date, ls, whoami, run, size';
+            else if (trimmed === 'clear') { renderPanelContent('terminal'); return; }
+            else if (trimmed === 'date') response = new Date().toString();
+            else if (trimmed === 'ls') response = 'index.html  style.css  script.js  node_modules/';
+            else if (trimmed === 'whoami') response = 'ultra_developer';
+            else if (trimmed === 'run') { document.getElementById('run-btn').click(); response = 'Starting project...'; }
+            else if (trimmed === 'size') {
+                const totalBytes = (currentProject.html.length + currentProject.css.length + currentProject.js.length);
+                const totalLines = (currentProject.html.split('\n').length + currentProject.css.split('\n').length + currentProject.js.split('\n').length);
+                const sizeStr = totalBytes > 1024 * 1024 ? (totalBytes / (1024 * 1024)).toFixed(2) + ' MB' : (totalBytes / 1024).toFixed(2) + ' KB';
+                response = `📦 Project Impact: ${sizeStr} | 📝 Lines: ${totalLines}`;
+            }
+            else if (trimmed === '') response = '';
+            else response = `Command not found: ${trimmed}`;
+
+            if (response) {
+                const respDiv = document.createElement('div');
+                respDiv.className = 'log-item';
+                respDiv.style.opacity = '0.7';
+                respDiv.textContent = response;
+                content.insertBefore(respDiv, content.lastElementChild.previousElementSibling);
+            }
+
+            document.getElementById('terminal-input').value = '';
+            content.scrollTop = content.scrollHeight;
+        }
+
+        function updatePreview() {
+            // Security: Sanitize output or at least prevent infinite loops in JS
+            const sanitizedJS = currentProject.js.replace(/while\s*\(\s*true\s*\)/g, 'while(false)');
+
+            const bridgeScript = `
+                <script>
+                    (function() {
+                        const oldLog = console.log;
+                        const oldErr = console.error;
+                        const oldWarn = console.warn;
+                        
+                        console.log = function(...args) {
+                            window.parent.postMessage({type: 'console-log', level: 'log', content: args.join(' ')}, '*');
+                            oldLog.apply(console, args);
+                        };
+                        console.error = function(...args) {
+                            window.parent.postMessage({type: 'console-log', level: 'error', content: args.join(' ')}, '*');
+                            oldErr.apply(console, args);
+                        };
+                        console.warn = function(...args) {
+                            window.parent.postMessage({type: 'console-log', level: 'warn', content: args.join(' ')}, '*');
+                            oldWarn.apply(console, args);
+                        };
+                        
+                        window.onerror = function(msg, url, line) {
+                            window.parent.postMessage({type: 'console-log', level: 'error', content: msg + ' (Line ' + line + ')'}, '*');
+                        };
+                    })();
+                <\/script>
+            `;
+
+            const fullHTML = `
+                <!DOCTYPE html>
+                <html>
+                    <head>
+                        ${bridgeScript}
+                        <style>
+                            ${currentProject.css}
+                            /* Scrollbar reset for preview */
+                            ::-webkit-scrollbar { width: 5px; height: 5px; }
+                            ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+                        </style>
+                    </head>
+                    <body>
+                        ${currentProject.html}
+                        <script>
+                            try {
+                                ${sanitizedJS}
+                            } catch (e) {
+                                console.error('Runtime Error:', e.message);
+                            }
+                        <\/script>
+                    </body>
+                </html>
+            `;
+            const doc = previewIframe.contentWindow.document;
+            doc.open();
+            doc.write(fullHTML);
+            doc.close();
+        }
+
+        // --- Project Storage ---
+
+        function createNewProject(name) {
+            const newProj = {
+                id: 'proj_' + Date.now(),
+                name: name,
+                html: '<h1>' + name + '</h1>',
+                css: 'body { background: #111; color: #fff; }',
+                js: '',
+                updated: Date.now()
+            };
+            projects.unshift(newProj);
+            saveAllProjects();
+            loadProjectFromList(newProj.id);
+            renderProjectList();
+            showToast('Project Created!');
+        }
+
+        function saveAllProjects() {
+            localStorage.setItem('ultra_projects', JSON.stringify(projects));
+        }
+
+        let saveTimeout;
+        function debouncedSave() {
+            clearTimeout(saveTimeout);
+            saveTimeout = setTimeout(() => {
+                currentProject.updated = Date.now();
+                const idx = projects.findIndex(p => p.id === currentProject.id);
+                if (idx !== -1) {
+                    projects[idx] = { ...currentProject };
+                } else if (currentProject.id !== 'default') {
+                    projects.unshift({ ...currentProject });
+                }
+                saveAllProjects();
+                renderProjectList();
+                const lastSaved = document.getElementById('last-saved');
+                if (lastSaved) lastSaved.textContent = 'Saved just now';
+            }, 1000);
+        }
+
+        function renderProjectList(filter = '') {
+            projectListContainer.innerHTML = '';
+            const filtered = projects.filter(p => p.name.toLowerCase().includes(filter.toLowerCase()));
+            filtered.forEach(proj => {
+                const card = document.createElement('div');
+                card.className = `project-card ${proj.id === currentProject.id ? 'active' : ''}`;
+                const timeStr = new Date(proj.updated).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+                card.innerHTML = `
+                    <div class="project-info" onclick="loadProjectFromList('${proj.id}')">
+                        <i class="fas fa-folder"></i>
+                        <span class="project-name">${proj.name}</span>
+                        <span class="badge ${proj.isPublic ? 'badge-public' : 'badge-private'}">${proj.isPublic ? 'Public' : 'Private'}</span>
+                        <div class="project-actions">
+                            <i class="fas fa-globe action-icon" title="Toggle Privacy" onclick="togglePrivacy('${proj.id}', event)"></i>
+                            <i class="fas fa-edit action-icon" onclick="renameProject('${proj.id}', event)"></i>
+                            <i class="fas fa-trash action-icon delete" onclick="deleteProject('${proj.id}', event)"></i>
+                        </div>
+                    </div>
+                    <span class="project-time">Last edited: ${timeStr}</span>
+                `;
+                projectListContainer.appendChild(card);
+            });
+
+            if (projects.length === 0) {
+                projectListContainer.innerHTML = '<p style="text-align:center; color:var(--text-muted); font-size:12px; padding:20px;">No projects found</p>';
+            }
+
+            // Sync Dashboard stats
+            document.getElementById('stat-total').textContent = projects.length;
+        }
+
+        function toggleDashboard() {
+            const dash = document.getElementById('dashboard-overlay');
+            dash.classList.toggle('active');
+            if (dash.classList.contains('active')) {
+                const recent = document.getElementById('dashboard-recent-list');
+                recent.innerHTML = projects.slice(0, 3).map(p => `
+                    <div class="stat-card" style="margin-bottom:10px; display:flex; justify-content:space-between; align-items:center;">
+                        <span>${p.name}</span>
+                        <span style="font-size:12px; color:var(--text-muted)">${new Date(p.updated).toLocaleDateString()}</span>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function loadProjectFromList(id) {
+            const found = projects.find(p => p.id === id);
+            if (found) {
+                currentProject = { ...found };
+                localStorage.setItem('ultra_last_project', id);
+            } else if (id === 'default') {
+                localStorage.removeItem('ultra_last_project');
+            }
+
+            const nameEl = document.getElementById('active-project-name');
+            if (nameEl) nameEl.textContent = currentProject.name;
+            
+            codeInput.value = currentProject[activeLang];
+            updateHighlight();
+            updatePreview();
+            renderProjectList();
+        }
+
+        function deleteProject(id, e) {
+            e.stopPropagation();
+            if (confirm('Delete this project forever?')) {
+                projects = projects.filter(p => p.id !== id);
+                saveAllProjects();
+                if (currentProject.id === id) loadProjectFromList('default');
+                renderProjectList();
+                showToast('Project Deleted');
+            }
+        }
+
+        function renameProject(id, e) {
+            e.stopPropagation();
+            const proj = projects.find(p => p.id === id);
+            const newName = prompt('New name:', proj.name);
+            if (newName) {
+                proj.name = newName;
+                saveAllProjects();
+                const nameEl = document.getElementById('active-project-name');
+                if (currentProject.id === id && nameEl) nameEl.textContent = newName;
+                renderProjectList();
+            }
+        }
+
+        function togglePrivacy(id, e) {
+            e.stopPropagation();
+            const proj = projects.find(p => p.id === id);
+            proj.isPublic = !proj.isPublic;
+            saveAllProjects();
+            if (currentProject.id === id) currentProject.isPublic = proj.isPublic;
+            renderProjectList();
+            showToast(`Project is now ${proj.isPublic ? 'Public' : 'Private'}`);
+        }
+
+        // --- Export Logic ---
+
+        async function exportAsZip() {
+            const zip = new JSZip();
+            zip.file("index.html", currentProject.html);
+            zip.file("style.css", currentProject.css);
+            zip.file("script.js", currentProject.js);
+
+            const content = await zip.generateAsync({ type: "blob" });
+            const url = URL.createObjectURL(content);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${currentProject.name.replace(/\s+/g, '_')}.zip`;
+            a.click();
+            showToast('ZIP Exported!');
+        }
+
+        // --- AI Assistant Logic ---
+
+        // --- AI Assistant Logic (Full Course Data Store) ---
+        const aiResponses = [
+            // HTML Course
+            { keywords: ['html', 'tags', 'structure'], text: "MASTERING HTML: Use semantic tags like <header>, <main>, and <footer> for better SEO and accessibility.", code: "<header>\n  <h1>My Course</h1>\n</header>\n<main>\n  <p>Lesson 1 content here.</p>\n</main>\n<footer>\n  <p>Page footer</p>\n</footer>", lang: "html" },
+            { keywords: ['list', 'ul', 'ol'], text: "HTML LISTS: Use <ul> for bullet points and <ol> for numbered lists.", code: "<ul>\n  <li>First Item</li>\n  <li>Second Item</li>\n</ul>", lang: "html" },
+            { keywords: ['form', 'input', 'button'], text: "HTML FORMS: Core of user interaction. Here is a basic signup form structure.", code: "<form>\n  <label>Email:</label>\n  <input type='email' placeholder='Enter email'>\n  <button type='submit'>Sign Up</button>\n</form>", lang: "html" },
+            
+            // CSS Course
+            { keywords: ['css', 'flex', 'align'], text: "CSS FLEXBOX: The best way to align items vertically and horizontally.", code: ".container {\n  display: flex;\n  justify-content: center;\n  align-items: center;\n  height: 200px;\n}", lang: "css" },
+            { keywords: ['grid', 'layout'], text: "CSS GRID: Perfect for 2D layouts with rows and columns.", code: ".grid-system {\n  display: grid;\n  grid-template-columns: repeat(3, 1fr);\n  gap: 20px;\n}", lang: "css" },
+            { keywords: ['animation', 'keyframes', 'hover'], text: "CSS ANIMATIONS: Add life to your UI with @keyframes.", code: "@keyframes scaleUp {\n  0% { transform: scale(1); }\n  100% { transform: scale(1.1); }\n}\n.card:hover {\n  animation: scaleUp 0.3s forwards;\n}", lang: "css" },
+            
+            // JS Course
+            { keywords: ['js', 'variable', 'const'], text: "JS VARIABLES: Prefer 'const' for values that don't change and 'let' for others.", code: "const siteName = 'CodeLab Ultra';\nlet visitorCount = 0;\nconsole.log(siteName + ' has ' + visitorCount + ' visitors.');", lang: "js" },
+            { keywords: ['function', 'arrow'], text: "JS FUNCTIONS: ES6 Arrow functions are concise and great for callbacks.", code: "const greet = (name) => {\n  console.log(`Hello, ${name}!`);\n};\ngreet('Developer');", lang: "js" },
+            { keywords: ['api', 'fetch', 'async'], text: "JS ASYNC/AWAIT: Handling data from APIs cleanly.", code: "async function loadData() {\n  const res = await fetch('https://api.github.com/users/octocat');\n  const data = await res.json();\n  console.log(data);\n}", lang: "js" },
+            { keywords: ['event', 'click', 'listener'], text: "JS EVENTS: Interaction start with listeners.", code: "document.querySelector('.btn').addEventListener('click', () => {\n  alert('Button Clicked!');\n});", lang: "js" }
+        ];
+
+        function sendAiMessage() {
+            const text = chatInput.value.trim().toLowerCase();
+            if (!text) return;
+
+            addChatMessage(chatInput.value, 'user');
+            chatInput.value = '';
+
+            setTimeout(() => {
+                // Better Matching Engine
+                let found = aiResponses.find(r => 
+                    r.keywords.some(k => text.includes(k)) || 
+                    text.includes(r.lang)
+                );
+                
+                if (!found) found = aiResponses[Math.floor(Math.random() * aiResponses.length)];
+
+                addChatMessage(found.text, 'ai', found.code, found.lang);
+                showToast('AI Course Data Retrieved');
+            }, 800);
+        }
+
+        function addChatMessage(text, type, code = null, lang = null) {
+            const div = document.createElement('div');
+            div.className = `msg msg-${type}`;
+            div.textContent = text;
+
+            if (code) {
+                const codeDiv = document.createElement('div');
+                codeDiv.className = 'ai-code-suggestion';
+                codeDiv.innerHTML = `
+                    <span>Snippet (${lang})</span>
+                    <button class="apply-btn" onclick="applyCode('${btoa(code)}', '${lang}')">Apply</button>
+                `;
+                div.appendChild(codeDiv);
+            }
+
+            chatMessages.appendChild(div);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        window.applyCode = (base64, lang) => {
+            const code = atob(base64);
+            currentProject[lang] += "\n\n" + code;
+            if (activeLang === lang) {
+                codeInput.value = currentProject[lang];
+                updateHighlight();
+            }
+            updatePreview();
+            showToast(`Applied ${lang.toUpperCase()} suggestion!`);
+        };
+
+        // --- UI Helpers ---
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-msg').textContent = msg;
+            toast.classList.add('active');
+            setTimeout(() => toast.classList.remove('active'), 3000);
+        }
+
+        // --- Settings Management ---
+        window.applyTheme = (name) => {
+            document.body.setAttribute('data-theme', name);
+            localStorage.setItem('ultra_theme', name);
+            showToast(`Theme: ${name.charAt(0).toUpperCase() + name.slice(1)}`);
+        };
+
+        window.saveSettings = () => {
+            const name = document.getElementById('user-name-input').value;
+            localStorage.setItem('ultra_username', name);
+            closeModal('settings-modal');
+            showToast('Profile Updated!');
+        };
+
+        function closeModal(id) {
+            document.getElementById(id).classList.remove('active');
+        }
+
+        // --- Authentication Simulation ---
+        let isSignupMode = false;
+
+        window.toggleAuthMode = (mode) => {
+            const title = document.getElementById('auth-title');
+            const desc = document.getElementById('auth-desc');
+            const switcher = document.getElementById('auth-switch');
+
+            if (mode === 'signup') {
+                title.textContent = 'Create Account';
+                desc.textContent = 'Start your 14-day free trial of CodeLab Ultra.';
+                switcher.innerHTML = 'Already have an account? <span style="color: var(--primary); cursor: pointer;" onclick="toggleAuthMode(\'signin\')">Sign In</span>';
+                isSignupMode = true;
+            } else {
+                title.textContent = 'Welcome back';
+                desc.textContent = 'Sign in to sync your projects to the cloud.';
+                switcher.innerHTML = 'Don\'t have an account? <span style="color: var(--primary); cursor: pointer;" onclick="toggleAuthMode(\'signup\')">Sign Up</span>';
+                isSignupMode = false;
+            }
+        };
+
+        window.handleAuth = () => {
+            const modeText = isSignupMode ? 'Account Created Successfully! 🚀' : 'Signed In Successfully! ⚡';
+            showToast(modeText);
+            closeModal('auth-modal');
+        };
+
+        // --- Protection ---
+
+        function applyProtection() {
+            // Disable Right Click
+            document.addEventListener('contextmenu', e => {
+                e.preventDefault();
+                showToast('⛔ Source Protected');
+            });
+
+            // Inspect Shortcut Detection
+            document.addEventListener('keydown', e => {
+                if (e.keyCode === 123 || (e.ctrlKey && e.shiftKey && (e.keyCode === 73 || e.keyCode === 74 || e.keyCode === 67)) || (e.ctrlKey && e.keyCode === 85)) {
+                    e.preventDefault();
+                    showToast('⛔ Developer Tools are Restricted');
+                    return false;
+                }
+            });
+        }
+
+        // Initialize
+        init();
+
+    </script>
+</body>
+
+</html>
